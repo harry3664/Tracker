@@ -1,5 +1,5 @@
 name: exp_tracker
-description: Offline-first personal expense tracker.
+description: Offline-first personal expense tracker with embedded WebView UI.
 publish_to: "none"
 version: 1.0.0+1
 
@@ -10,6 +10,11 @@ dependencies:
   flutter:
     sdk: flutter
   webview_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
