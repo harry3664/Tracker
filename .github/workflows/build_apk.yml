@@ -34,6 +34,27 @@ jobs:
           test -f assets/expense_tracker_ui.html
           ls -lh assets/expense_tracker_ui.html
 
+      - name: Generate Android runner if missing
+        run: |
+          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
+            flutter create --platforms=android --org com.example.exptracker .
+          fi
+
+      - name: Ensure Android minSdk >= 21 for webview_flutter
+        run: |
+          python3 - << 'PY'
+          import pathlib, re
+          for p in [pathlib.Path("android/app/build.gradle.kts"), pathlib.Path("android/app/build.gradle")]:
+              if p.exists():
+                  s = p.read_text(encoding="utf-8")
+                  s = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 21", s)
+                  s = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 21", s)
+                  s = re.sub(r"minSdk\s*=\s*(\d+)", lambda m: f"minSdk = {max(21, int(m.group(1)))}", s)
+                  s = re.sub(r"minSdkVersion\s+(\d+)", lambda m: f"minSdkVersion {max(21, int(m.group(1)))}", s)
+                  p.write_text(s, encoding="utf-8")
+                  print("Updated", p)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
